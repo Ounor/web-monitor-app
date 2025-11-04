@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/database';
+
+export async function GET() {
+  try {
+    const sites = db.getWebsites();
+    return NextResponse.json({ success: true, data: sites });
+  } catch (error) {
+    console.error('Error fetching sites:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to fetch sites' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { url, name } = body;
+
+    if (!url || !name) {
+      return NextResponse.json(
+        { success: false, error: 'URL and name are required' },
+        { status: 400 }
+      );
+    }
+
+    try {
+      new URL(url);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Invalid URL format' },
+        { status: 400 }
+      );
+    }
+
+    const website = db.addWebsite({ url, name });
+    return NextResponse.json({ success: true, data: website });
+  } catch (error) {
+    console.error('Error adding site:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to add site' },
+      { status: 500 }
+    );
+  }
+}
