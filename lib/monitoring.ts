@@ -99,6 +99,7 @@ export class WebsiteMonitor {
 
             const ttfb = loadTime * 0.3;
             const lcpEstimate = ttfb + Math.min(images.length * 100, 2000);
+            const clsEstimate = html.includes('width=') || html.includes('height=') ? 0.1 : 0.25;
 
             let performanceScore = 0;
             if (lcpEstimate < 2500) performanceScore += 50;
@@ -140,6 +141,9 @@ export class WebsiteMonitor {
                 accessibility: Math.round(accessibilityScore),
                 bestPractices: Math.round(bestPracticesScore),
                 seo: Math.round(seoScore),
+                lcp: Math.round(lcpEstimate),
+                fid: Math.round(ttfb),
+                cls: Number(clsEstimate.toFixed(2)),
                 healthScore,
                 error: undefined,
             };
